@@ -112,6 +112,50 @@ async function loadMatches() {
   document.getElementById("scanResult").innerHTML = output;
 }
 
+function scoreOpportunity(a,b,c,d){
+  let cond = 1/a + 1/b + 1/c + 1/d;
+
+  let profit = (1 - cond) * 100;
+
+  let score = 0;
+
+  if(profit > 5) score += 50;
+  else if(profit > 2) score += 30;
+  else if(profit > 0) score += 10;
+
+  if(a > 1.5 && b > 1.5) score += 20;
+
+  if(a < 1.2 || b < 1.2) score -= 30;
+
+  return {
+    profit: profit.toFixed(2),
+    score: score
+  };
+}
+
+function scan() {
+let lines = scannerInput.value.split("\n");
+let result = "";
+
+lines.forEach(line=>{
+let [a,b,c,d] = line.split(",").map(Number);
+
+let cond = 1/a+1/b+1/c+1/d;
+
+let ai = scoreOpportunity(a,b,c,d);
+
+if(cond<1){
+result += `
+<p class="good">
+🔥 ${line} | Profit: ${ai.profit}% | Score: ${ai.score}
+</p>`;
+}
+});
+
+scanResult.innerHTML = result || "Aucune opportunité";
+}
+
+
 </script>
 
 </body>
