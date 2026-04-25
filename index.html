@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Arbitrage Tool</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f172a;
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+    input {
+      padding: 10px;
+      margin: 5px;
+      width: 100px;
+      border-radius: 8px;
+      border: none;
+    }
+    .box {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 15px;
+      margin-top: 20px;
+    }
+    .result {
+      font-size: 18px;
+      margin-top: 10px;
+    }
+    .good { color: #22c55e; }
+    .bad { color: #ef4444; }
+  </style>
+</head>
+<body>
+
+<h2>💰 Arbitrage Calculator</h2>
+
+<div class="box">
+  <p>Capital (F)</p>
+  <input id="F" type="number" value="100">
+
+  <p>C1</p>
+  <input id="C1" type="number" step="0.01" value="2.5">
+
+  <p>C2</p>
+  <input id="C2" type="number" step="0.01" value="1.05">
+
+  <p>Cp1</p>
+  <input id="Cp1" type="number" step="0.01" value="1.9">
+
+  <p>Cp2</p>
+  <input id="Cp2" type="number" step="0.01" value="1.7">
+
+  <br><br>
+  <button onclick="calculate()">Calculer</button>
+</div>
+
+<div class="box">
+  <div id="results"></div>
+</div>
+
+<script>
+function calculate() {
+  let F = parseFloat(document.getElementById("F").value);
+  let C1 = parseFloat(document.getElementById("C1").value);
+  let C2 = parseFloat(document.getElementById("C2").value);
+  let Cp1 = parseFloat(document.getElementById("Cp1").value);
+  let Cp2 = parseFloat(document.getElementById("Cp2").value);
+
+  let X1 = Cp1 * C1;
+  let X2 = Cp1 * C2;
+  let X3 = Cp2 * C1;
+  let X4 = Cp2 * C2;
+
+  let J1 = F / X1;
+  let J2 = F / X2;
+  let J3 = F / X3;
+  let J4 = F / X4;
+
+  let total = J1 + J2 + J3 + J4;
+  let condition = (1/X1 + 1/X2 + 1/X3 + 1/X4);
+
+  let arbitrage = condition <= 1;
+
+  document.getElementById("results").innerHTML = `
+    <div class="result">X1 = ${X1.toFixed(3)}</div>
+    <div class="result">X2 = ${X2.toFixed(3)}</div>
+    <div class="result">X3 = ${X3.toFixed(3)}</div>
+    <div class="result">X4 = ${X4.toFixed(3)}</div>
+
+    <hr>
+
+    <div class="result">J1 = ${J1.toFixed(2)}</div>
+    <div class="result">J2 = ${J2.toFixed(2)}</div>
+    <div class="result">J3 = ${J3.toFixed(2)}</div>
+    <div class="result">J4 = ${J4.toFixed(2)}</div>
+
+    <hr>
+
+    <div class="result">Total mise = ${total.toFixed(2)}</div>
+    <div class="result">Condition = ${condition.toFixed(3)}</div>
+
+    <div class="result ${arbitrage ? 'good' : 'bad'}">
+      ${arbitrage ? "✅ Arbitrage possible (profit)" : "❌ Pas rentable"}
+    </div>
+
+    <div class="result">
+      Profit ≈ ${(F - total).toFixed(2)}
+    </div>
+  `;
+}
+</script>
+
+</body>
+</html>
