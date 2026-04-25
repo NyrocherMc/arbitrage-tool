@@ -1,115 +1,126 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <title>Arbitrage Tool</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    body {
-      font-family: Arial;
-      background: #0f172a;
-      color: white;
-      text-align: center;
-      padding: 20px;
-    }
-    input {
-      padding: 10px;
-      margin: 5px;
-      width: 100px;
-      border-radius: 8px;
-      border: none;
-    }
-    .box {
-      background: #1e293b;
-      padding: 20px;
-      border-radius: 15px;
-      margin-top: 20px;
-    }
-    .result {
-      font-size: 18px;
-      margin-top: 10px;
-    }
-    .good { color: #22c55e; }
-    .bad { color: #ef4444; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VarBet</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #020617;
+  color: white;
+  text-align: center;
+}
+
+h1 { color: gold; }
+
+.container {
+  background: #0f172a;
+  padding: 20px;
+  border-radius: 15px;
+  margin: 15px;
+}
+
+input {
+  padding: 10px;
+  margin: 5px;
+  width: 80px;
+  border-radius: 8px;
+  border: none;
+}
+
+button {
+  padding: 10px 20px;
+  border-radius: 10px;
+  background: gold;
+  border: none;
+  font-weight: bold;
+}
+
+.good { color: #22c55e; }
+.bad { color: #ef4444; }
+</style>
 </head>
+
 <body>
 
-<h2>💰 Arbitrage Calculator</h2>
+<h1>💰 VarBet</h1>
 
-<div class="box">
-  <p>Capital (F)</p>
-  <input id="F" type="number" value="100">
+<div class="container">
+<h3>Calculator</h3>
 
-  <p>C1</p>
-  <input id="C1" type="number" step="0.01" value="2.5">
+<input id="F" value="100">
+<input id="C1" value="2.5">
+<input id="C2" value="1.05">
+<input id="Cp1" value="1.9">
+<input id="Cp2" value="1.7">
 
-  <p>C2</p>
-  <input id="C2" type="number" step="0.01" value="1.05">
+<br><br>
+<button onclick="calc()">Calculer</button>
 
-  <p>Cp1</p>
-  <input id="Cp1" type="number" step="0.01" value="1.9">
-
-  <p>Cp2</p>
-  <input id="Cp2" type="number" step="0.01" value="1.7">
-
-  <br><br>
-  <button onclick="calculate()">Calculer</button>
+<div id="calcResult"></div>
 </div>
 
-<div class="box">
-  <div id="results"></div>
+<div class="container">
+<h3>⚡ Scanner rapide</h3>
+
+<textarea id="scannerInput" rows="5" cols="30">
+2.1,1.9,2.05,1.95
+1.5,2.8,1.6,2.7
+</textarea>
+
+<br>
+<button onclick="scan()">Scanner</button>
+
+<div id="scanResult"></div>
 </div>
 
 <script>
-function calculate() {
-  let F = parseFloat(document.getElementById("F").value);
-  let C1 = parseFloat(document.getElementById("C1").value);
-  let C2 = parseFloat(document.getElementById("C2").value);
-  let Cp1 = parseFloat(document.getElementById("Cp1").value);
-  let Cp2 = parseFloat(document.getElementById("Cp2").value);
+function calc() {
+let F = +F.value;
+let C1 = +C1.value;
+let C2 = +C2.value;
+let Cp1 = +Cp1.value;
+let Cp2 = +Cp2.value;
 
-  let X1 = Cp1 * C1;
-  let X2 = Cp1 * C2;
-  let X3 = Cp2 * C1;
-  let X4 = Cp2 * C2;
+let X1 = Cp1*C1;
+let X2 = Cp1*C2;
+let X3 = Cp2*C1;
+let X4 = Cp2*C2;
 
-  let J1 = F / X1;
-  let J2 = F / X2;
-  let J3 = F / X3;
-  let J4 = F / X4;
+let J1 = F/X1;
+let J2 = F/X2;
+let J3 = F/X3;
+let J4 = F/X4;
 
-  let total = J1 + J2 + J3 + J4;
-  let condition = (1/X1 + 1/X2 + 1/X3 + 1/X4);
+let total = J1+J2+J3+J4;
+let cond = 1/X1+1/X2+1/X3+1/X4;
 
-  let arbitrage = condition <= 1;
+calcResult.innerHTML = `
+<p>Total = ${total.toFixed(2)}</p>
+<p class="${cond<=1?'good':'bad'}">
+${cond<=1?'Arbitrage OK':'Pas rentable'}
+</p>
+<p>Profit = ${(F-total).toFixed(2)}</p>
+`;
+}
 
-  document.getElementById("results").innerHTML = `
-    <div class="result">X1 = ${X1.toFixed(3)}</div>
-    <div class="result">X2 = ${X2.toFixed(3)}</div>
-    <div class="result">X3 = ${X3.toFixed(3)}</div>
-    <div class="result">X4 = ${X4.toFixed(3)}</div>
+function scan() {
+let lines = scannerInput.value.split("\n");
+let result = "";
 
-    <hr>
+lines.forEach(line=>{
+let [a,b,c,d] = line.split(",").map(Number);
 
-    <div class="result">J1 = ${J1.toFixed(2)}</div>
-    <div class="result">J2 = ${J2.toFixed(2)}</div>
-    <div class="result">J3 = ${J3.toFixed(2)}</div>
-    <div class="result">J4 = ${J4.toFixed(2)}</div>
+let cond = 1/a+1/b+1/c+1/d;
 
-    <hr>
+if(cond<1){
+result += `<p class="good">🔥 Opportunité: ${line} (profit)</p>`;
+}
+});
 
-    <div class="result">Total mise = ${total.toFixed(2)}</div>
-    <div class="result">Condition = ${condition.toFixed(3)}</div>
-
-    <div class="result ${arbitrage ? 'good' : 'bad'}">
-      ${arbitrage ? "✅ Arbitrage possible (profit)" : "❌ Pas rentable"}
-    </div>
-
-    <div class="result">
-      Profit ≈ ${(F - total).toFixed(2)}
-    </div>
-  `;
+scanResult.innerHTML = result || "Aucune opportunité";
 }
 </script>
 
