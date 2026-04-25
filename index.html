@@ -42,7 +42,9 @@ button {
 .bad { color: #ef4444; }
 </style>
 </head>
+<button onclick="loadMatches()">📡 Charger matchs</button>
 
+  
 <body>
 
 <h1>💰 VarBet</h1>
@@ -77,51 +79,39 @@ button {
 </div>
 
 <script>
-function calc() {
-let F = +F.value;
-let C1 = +C1.value;
-let C2 = +C2.value;
-let Cp1 = +Cp1.value;
-let Cp2 = +Cp2.value;
 
-let X1 = Cp1*C1;
-let X2 = Cp1*C2;
-let X3 = Cp2*C1;
-let X4 = Cp2*C2;
+const API_KEY = "TON_API_KEY_ICI"; // ex: TheOddsAPI
 
-let J1 = F/X1;
-let J2 = F/X2;
-let J3 = F/X3;
-let J4 = F/X4;
+async function loadMatches() {
+  let url = `https://api.the-odds-api.com/v4/sports/soccer_epl/odds/?apiKey=${API_KEY}&regions=eu&markets=h2h`;
 
-let total = J1+J2+J3+J4;
-let cond = 1/X1+1/X2+1/X3+1/X4;
+  let res = await fetch(url);
+  let data = await res.json();
 
-calcResult.innerHTML = `
-<p>Total = ${total.toFixed(2)}</p>
-<p class="${cond<=1?'good':'bad'}">
-${cond<=1?'Arbitrage OK':'Pas rentable'}
-</p>
-<p>Profit = ${(F-total).toFixed(2)}</p>
-`;
+  let output = "";
+
+  data.slice(0,10).forEach(match => {
+    let teams = match.home_team + " vs " + match.away_team;
+
+    let odds = match.bookmakers[0].markets[0].outcomes.map(o => o.price);
+
+    if(odds.length >= 2){
+      let a = odds[0];
+      let b = odds[1];
+
+      let cond = (1/a + 1/b);
+
+      if(cond < 1){
+        output += `<p class="good">🔥 ${teams} → Arbitrage</p>`;
+      } else {
+        output += `<p>${teams}</p>`;
+      }
+    }
+  });
+
+  document.getElementById("scanResult").innerHTML = output;
 }
 
-function scan() {
-let lines = scannerInput.value.split("\n");
-let result = "";
-
-lines.forEach(line=>{
-let [a,b,c,d] = line.split(",").map(Number);
-
-let cond = 1/a+1/b+1/c+1/d;
-
-if(cond<1){
-result += `<p class="good">🔥 Opportunité: ${line} (profit)</p>`;
-}
-});
-
-scanResult.innerHTML = result || "Aucune opportunité";
-}
 </script>
 
 </body>
